@@ -12,7 +12,7 @@ import java.util.Date;
 public class JwtTokenProvider {
 
     //Thời gian có hiệu lực của chuỗi jwt
-    private final long JWT_EXPIRATION = 1000*1000; //1000 second
+    private final long JWT_EXPIRATION = 863*1000; //1000 second
 
     // HS512 require long JWT_SECRET
     @Value("${jwt.secret}")
@@ -25,6 +25,19 @@ public class JwtTokenProvider {
         // Tạo chuỗi json web token từ id của user.
         return Jwts.builder()
                 .setSubject(user.getUsername())
+                .setIssuedAt(now)
+                .setExpiration(expiryDate)
+                .signWith(SignatureAlgorithm.HS512, JWT_SECRET)
+                .compact();
+    }
+
+    public String refreshJwt(String token) {
+        String username = getUsernameFromToken(token);
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + JWT_EXPIRATION);
+        // Tạo chuỗi json web token từ id của user.
+        return Jwts.builder()
+                .setSubject(username)
                 .setIssuedAt(now)
                 .setExpiration(expiryDate)
                 .signWith(SignatureAlgorithm.HS512, JWT_SECRET)

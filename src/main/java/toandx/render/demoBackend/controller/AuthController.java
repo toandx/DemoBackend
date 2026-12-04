@@ -45,6 +45,22 @@ public class AuthController {
         return new LoginResponse(jwt);
     }
 
+    @PostMapping("/refresh")
+    public LoginResponse refreshJwt(@RequestHeader("Authorization") String authorization) {
+
+        if (authorization == null || !authorization.startsWith("Bearer ")) {
+            return new LoginResponse("");
+        }
+
+        String oldToken = authorization.substring(7);
+        // Validate signature and expiration
+        if (!tokenProvider.validateToken(oldToken)) {
+            return new LoginResponse("");
+        }
+        String newJwt = tokenProvider.refreshJwt(oldToken);
+        return new LoginResponse(newJwt);
+    }
+
     @PostMapping("/register")
     public String register(@RequestBody SignUpReq signUpReq) {
         userService.createUser(signUpReq.getUsername(),signUpReq.getPassword(),
